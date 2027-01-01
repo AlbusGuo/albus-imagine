@@ -1106,6 +1106,13 @@ export class ImageManagerToolbar {
 		const ownerWindow = ownerDocument.defaultView ?? window;
 		const background = ownerDocument.body.createDiv("suggestion-bg afm-manager-popover-bg");
 		background.setCssStyles({ opacity: Platform.isPhone ? "0.85" : "0" });
+		if (!Platform.isPhone) {
+			// Obsidian >= 1.15 no longer hides .suggestion-bg on desktop, so the
+			// transparent background would sit above the panel and swallow every
+			// click. The document-level pointerdown handler below already closes
+			// the popover on outside clicks, so make the background inert here.
+			background.style.pointerEvents = "none";
+		}
 		background.addEventListener("mousedown", (event) => event.preventDefault());
 		background.addEventListener("click", () => this.closePopover(true));
 		const panel = ownerDocument.body.createDiv(
